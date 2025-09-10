@@ -1,3 +1,4 @@
 2025-09-10: Local run setup verified. Used Node v23.10.0, pnpm 10.10.0, installed deps with --no-frozen-lockfile due to outdated lockfile, started dev server on :3000.
 2025-09-10: Prod build passed (Next 14.2.16). Ready for Vercel; no env vars needed. Optional: add public/placeholder-video.mp4 for future real video playback.
 2025-09-10: Uploaded to GitHub repo Micru0/Classmate. 89 files, 12.8k+ lines committed. Ready for Vercel import.2025-09-10: Added Arabic Modern Literature textbook (id:8) and chapters 3,5,6,7 with citations and practice items for demo.
+2025-09-10: Added chapter detail route /chapters/[id] with preview and citations list; LLM panel now supports scoped (citation) context.

@@ -16,6 +16,9 @@ interface LLMPanelProps {
     type: "homework" | "chapter" | "practice"
     data: Homework | Chapter | PracticeItem
   }
+  scope?:
+    | { type: "citation"; citation: { pageStart: number; pageEnd: number; snippet: string; snippetAr: string } }
+    | undefined
 }
 
 interface Message {
@@ -26,7 +29,7 @@ interface Message {
   citations?: Array<{ chapter: string; pages: string }>
 }
 
-export function LLMPanel({ isOpen, onClose, context }: LLMPanelProps) {
+export function LLMPanel({ isOpen, onClose, context, scope }: LLMPanelProps) {
   const { language } = useLanguage()
   const [messages, setMessages] = useState<Message[]>([])
   const [inputValue, setInputValue] = useState("")
@@ -63,13 +66,22 @@ export function LLMPanel({ isOpen, onClose, context }: LLMPanelProps) {
     } else if (context.type === "chapter") {
       const chapter = context.data as Chapter
       const title = language === "ar" ? chapter.titleAr : chapter.title
+      const scopeText = (() => {
+        if (scope && scope.type === "citation") {
+          const s = scope.citation
+          return language === "ar"
+            ? ` التركيز على الصفحات ${s.pageStart}-${s.pageEnd}: ${s.snippetAr}`
+            : ` focusing on pages ${s.pageStart}-${s.pageEnd}: ${s.snippet}`
+        }
+        return ""
+      })()
       return {
         id: "context",
         type: "ai",
         content:
           language === "ar"
-            ? `مرحباً! أنا هنا لمساعدتك في فهم "${title}". اسألني أي سؤال حول هذا الفصل!`
-            : `Hi! I'm here to help you understand "${title}". Ask me anything about this chapter!`,
+            ? `مرحباً! أنا هنا لمساعدتك في فهم "${title}".${scopeText ? scopeText : ""} اسألني أي سؤال ضمن هذا الجزء.`
+            : `Hi! I'm here to help you understand "${title}".${scopeText ? scopeText : ""} Ask me anything within this part.`,
         timestamp: new Date(),
       }
     }
@@ -90,17 +102,39 @@ export function LLMPanel({ isOpen, onClose, context }: LLMPanelProps) {
     setInputValue("")
     setIsLoading(true)
 
-    // Simulate AI response
+    // Simulate AI response constrained to scope
     setTimeout(() => {
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
         type: "ai",
-        content:
-          language === "ar"
-            ? "هذا مثال على إجابة الذكي الاصطناعي. في التطبيق الحقيقي، سيتم الاتصال بنموذج الذكاء الاصطناعي للحصول على إجابة مفيدة بناءً على محتوى الكتاب المدرسي."
-            : "This is a sample AI response. In the real app, this would connect to an AI model to provide helpful answers based on the textbook content.",
+        content: (() => {
+          const baseAr =
+            "هذا مثال على إجابة الذكي الاصطناعي ضمن الجزء المحدد. في التطبيق الحقيقي، سيتم استخدام سياق الفصل والصفحات المحددة فقط."
+          const baseEn =
+            "This is a sample AI response constrained to the selected part. In production, only the chapter and selected pages would be used as context."
+          if (scope && scope.type === "citation") {
+            const s = scope.citation
+            return language === "ar"
+              ? `${baseAr} (ص ${s.pageStart}-${s.pageEnd}).`
+              : `${baseEn} (pp. ${s.pageStart}-${s.pageEnd}).`
+          }
+          return language === "ar"
+            ? "هذا مثال على إجابة الذكي الاصطناعي."
+            : "This is a sample AI response."
+        })(),
         timestamp: new Date(),
-        citations: [{ chapter: "Ch. 3", pages: "p. 18-19" }],
+        citations:
+          scope && scope.type === "citation"
+            ? [
+                {
+                  chapter: language === "ar" ? "الصفحات" : "Pages",
+                  pages:
+                    language === "ar"
+                      ? `${scope.citation.pageStart}-${scope.citation.pageEnd}`
+                      : `${scope.citation.pageStart}-${scope.citation.pageEnd}`,
+                },
+              ]
+            : undefined,
       }
       setMessages((prev) => [...prev, aiResponse])
       setIsLoading(false)

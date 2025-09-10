@@ -6,7 +6,6 @@ import { LanguageProvider } from "@/contexts/language-context"
 import { LangToggle } from "@/components/lang-toggle"
 import { SubjectChips } from "@/components/subject-chips"
 import { ChapterCard } from "@/components/chapter-card"
-import { LLMPanel } from "@/components/llm-panel"
 import { mockSubjects, mockChapters, mockTextbooks, type Subject, type Chapter } from "@/lib/mock-data"
 import { useLanguage } from "@/contexts/language-context"
 import { getTranslation } from "@/lib/i18n"
@@ -18,7 +17,6 @@ function ChaptersPageContent() {
   const { language } = useLanguage()
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null)
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null)
-  const [showLLMPanel, setShowLLMPanel] = useState(false)
   const [showCitations, setShowCitations] = useState(false)
 
   useEffect(() => {
@@ -36,8 +34,7 @@ function ChaptersPageContent() {
   }
 
   const handleChapterClick = (chapter: Chapter) => {
-    setSelectedChapter(chapter)
-    setShowLLMPanel(true)
+    router.push(`/chapters/${chapter.id}`)
   }
 
   const handleBackClick = () => {
@@ -154,17 +151,7 @@ function ChaptersPageContent() {
         )}
       </div>
 
-      {/* LLM Panel */}
-      {showLLMPanel && selectedChapter && (
-        <LLMPanel
-          isOpen={showLLMPanel}
-          onClose={() => setShowLLMPanel(false)}
-          context={{
-            type: "chapter",
-            data: selectedChapter,
-          }}
-        />
-      )}
+      {/* Chapter detail and AI are handled in /chapters/[id] */}
     </div>
   )
 }
