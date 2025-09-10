@@ -1,0 +1,2 @@
+2025-09-10: Local run setup verified. Used Node v23.10.0, pnpm 10.10.0, installed deps with --no-frozen-lockfile due to outdated lockfile, started dev server on :3000.
+2025-09-10: Prod build passed (Next 14.2.16). Ready for Vercel; no env vars needed. Optional: add public/placeholder-video.mp4 for future real video playback.
