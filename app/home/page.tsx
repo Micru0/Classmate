@@ -2,13 +2,14 @@
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { LanguageProvider } from "@/contexts/language-context"
+import { useLanguage } from "@/contexts/language-context"
 import { LangToggle } from "@/components/lang-toggle"
 import { GiantOptionButton } from "@/components/giant-option-button"
 import { Calendar, BookOpen, Target } from "lucide-react"
 
 export default function HomePage() {
   const router = useRouter()
+  useLanguage() // ensure context consumption from RootLayout provider
 
   useEffect(() => {
     // Check if user is logged in
@@ -23,8 +24,7 @@ export default function HomePage() {
   }
 
   return (
-    <LanguageProvider>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 pb-safe flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 pb-safe flex flex-col">
         <div className="absolute top-3 right-3">
           <LangToggle />
         </div>
@@ -65,6 +65,5 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-    </LanguageProvider>
   )
 }

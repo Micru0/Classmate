@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { LanguageProvider } from "@/contexts/language-context"
+import { useLanguage } from "@/contexts/language-context"
 import { LangToggle } from "@/components/lang-toggle"
 import { HomeworkCard } from "@/components/homework-card"
 import { LLMPanel } from "@/components/llm-panel"
@@ -100,9 +100,6 @@ function HomeworkPageContent() {
 }
 
 export default function HomeworkPage() {
-  return (
-    <LanguageProvider>
-      <HomeworkPageContent />
-    </LanguageProvider>
-  )
+  useLanguage() // ensure context is available from RootLayout provider
+  return <HomeworkPageContent />
 }

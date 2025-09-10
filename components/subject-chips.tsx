@@ -14,7 +14,7 @@ export function SubjectChips({ subjects, onSelect, selectedSubject }: SubjectChi
   const { language } = useLanguage()
 
   return (
-    <div className="flex flex-wrap gap-3 justify-center">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 max-w-md mx-auto">
       {subjects.map((subject) => {
         const isSelected = selectedSubject?.id === subject.id
         const name = language === "ar" ? subject.nameAr : subject.name
@@ -23,7 +23,7 @@ export function SubjectChips({ subjects, onSelect, selectedSubject }: SubjectChi
           <Button
             key={subject.id}
             onClick={() => onSelect(subject)}
-            className={`h-16 px-6 rounded-2xl transition-all duration-300 border-2 text-lg font-semibold ${
+            className={`h-16 px-4 rounded-2xl transition-all duration-300 border-2 text-base font-semibold whitespace-nowrap overflow-hidden text-ellipsis ${
               isSelected
                 ? "text-white border-transparent shadow-lg scale-105"
                 : "bg-white/80 backdrop-blur-sm border-gray-200 text-gray-700 hover:border-gray-300 hover:scale-105 active:scale-95"
@@ -36,9 +36,9 @@ export function SubjectChips({ subjects, onSelect, selectedSubject }: SubjectChi
                 : {}
             }
           >
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{subject.icon}</span>
-              <span>{name}</span>
+            <div className="flex items-center gap-2 w-full justify-center">
+              <span className="text-2xl shrink-0">{subject.icon}</span>
+              <span className="truncate">{name}</span>
             </div>
           </Button>
         )

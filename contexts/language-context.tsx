@@ -16,9 +16,27 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const isRTL = language === "ar"
 
   useEffect(() => {
+    // Initialize from localStorage if available
+    try {
+      const stored = localStorage.getItem("cm_language") as Language | null
+      if (stored === "en" || stored === "ar") {
+        // Avoid extra re-render if same
+        if (stored !== language) {
+          // eslint-disable-next-line react-hooks/exhaustive-deps
+          setLanguage(stored)
+        }
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
     // Update document direction and lang attribute
     document.documentElement.dir = isRTL ? "rtl" : "ltr"
     document.documentElement.lang = language
+    try {
+      localStorage.setItem("cm_language", language)
+    } catch {}
   }, [language, isRTL])
 
   return (

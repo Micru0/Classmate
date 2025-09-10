@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { useRouter, useParams } from "next/navigation"
-import { LanguageProvider, useLanguage } from "@/contexts/language-context"
+import { useLanguage } from "@/contexts/language-context"
 import { getTranslation } from "@/lib/i18n"
 import { mockChapters, mockCitations, mockTextbooks, type Chapter, type Citation } from "@/lib/mock-data"
 import { Button } from "@/components/ui/button"
@@ -37,7 +37,7 @@ function ChapterDetailContent() {
   if (!chapter) {
     return (
       <div className="min-h-screen p-4 flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">Chapter not found</p>
+        <p className="text-sm text-muted-foreground">{language === "ar" ? "الفصل غير موجود" : "Chapter not found"}</p>
       </div>
     )
   }
@@ -143,11 +143,8 @@ function ChapterDetailContent() {
 }
 
 export default function ChapterDetailPage() {
-  return (
-    <LanguageProvider>
-      <ChapterDetailContent />
-    </LanguageProvider>
-  )
+  useLanguage() // ensure context is available from RootLayout provider
+  return <ChapterDetailContent />
 }
 
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { LanguageProvider } from "@/contexts/language-context"
+import { useLanguage } from "@/contexts/language-context"
 import { LangToggle } from "@/components/lang-toggle"
 import { SubjectChips } from "@/components/subject-chips"
 import { ChapterCard } from "@/components/chapter-card"
@@ -157,9 +157,5 @@ function ChaptersPageContent() {
 }
 
 export default function ChaptersPage() {
-  return (
-    <LanguageProvider>
-      <ChaptersPageContent />
-    </LanguageProvider>
-  )
+  return <ChaptersPageContent />
 }
