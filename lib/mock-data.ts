@@ -28,6 +28,7 @@ export interface Chapter {
   index: number
   title: string
   titleAr: string
+  imageUrl?: string
   videoUrl?: string
   videoTitle?: string
   videoTitleAr?: string
@@ -250,6 +251,7 @@ export const mockChapters: Chapter[] = [
     index: 1,
     title: "What is 2x + 3 = 7?",
     titleAr: "ما هو 2س + 3 = 7؟",
+    imageUrl: "/images/classmatebook2.png",
     videoUrl: "/placeholder-video.mp4",
     videoTitle: "Solving Linear Equations Step by Step",
     videoTitleAr: "حل المعادلات الخطية خطوة بخطوة",
@@ -260,6 +262,7 @@ export const mockChapters: Chapter[] = [
     index: 2,
     title: "Linear Equations",
     titleAr: "المعادلات الخطية",
+    imageUrl: "/images/classmatebook1.png",
   },
   {
     id: "3",
@@ -277,6 +280,7 @@ export const mockChapters: Chapter[] = [
     index: 3,
     title: "Quadratic Equations",
     titleAr: "المعادلات التربيعية",
+    imageUrl: "/images/classmatebook3.png",
   },
   {
     id: "5",
@@ -335,6 +339,7 @@ export const mockChapters: Chapter[] = [
     index: 1,
     title: "Classical Poetry",
     titleAr: "الشعر الكلاسيكي",
+    imageUrl: "/images/classmatebook7.jpeg",
   },
   {
     id: "12",
@@ -342,6 +347,7 @@ export const mockChapters: Chapter[] = [
     index: 2,
     title: "Modern Literature",
     titleAr: "الأدب الحديث",
+    imageUrl: "/images/classmatebook8.jpeg",
   },
   {
     id: "13",
@@ -359,6 +365,7 @@ export const mockChapters: Chapter[] = [
     index: 1,
     title: "Present Tense",
     titleAr: "زمن المضارع",
+    imageUrl: "/images/classmatebook4.png",
   },
   {
     id: "15",
@@ -380,6 +387,7 @@ export const mockChapters: Chapter[] = [
     index: 4,
     title: "Reading Comprehension",
     titleAr: "فهم المقروء",
+    imageUrl: "/images/classmatebook5.png",
     videoUrl: "/placeholder-video.mp4",
     videoTitle: "English Reading Comprehension",
     videoTitleAr: "فهم المقروء الإنجليزي",

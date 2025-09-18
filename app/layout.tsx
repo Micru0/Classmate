@@ -6,6 +6,7 @@ import { Noto_Sans_Arabic } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from "react"
 import { LanguageProvider } from "@/contexts/language-context"
+import { EntitlementsProvider } from "@/contexts/entitlements-context"
 import "./globals.css"
 
 const notoSansArabic = Noto_Sans_Arabic({
@@ -29,7 +30,9 @@ export default function RootLayout({
     <html lang="en">
       <body className={`font-sans ${GeistSans.variable} ${GeistMono.variable} ${notoSansArabic.variable} antialiased`}>
         <LanguageProvider>
-          <Suspense fallback={null}>{children}</Suspense>
+          <EntitlementsProvider>
+            <Suspense fallback={null}>{children}</Suspense>
+          </EntitlementsProvider>
         </LanguageProvider>
         <Analytics />
       </body>

@@ -34,6 +34,11 @@ export const translations = {
     // General
     loading: "Loading...",
     error: "Something went wrong",
+    // Entitlements
+    unlock: "Unlock for 2 KWD",
+    confirmPurchase: "Confirm purchase (demo)",
+    lockedTooltip: "Locked — purchase to unlock",
+    showLocked: "Show locked",
   },
   ar: {
     // Navigation
@@ -70,6 +75,11 @@ export const translations = {
     // General
     loading: "جاري التحميل...",
     error: "حدث خطأ ما",
+    // Entitlements
+    unlock: "افتح مقابل ٢ د.ك",
+    confirmPurchase: "تأكيد الشراء (تجريبي)",
+    lockedTooltip: "مقفل — اشترِ لفتح",
+    showLocked: "عرض المقفل",
   },
 }
 

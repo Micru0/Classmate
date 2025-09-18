@@ -34,7 +34,7 @@ function HomeworkPageContent() {
     router.push("/home")
   }
 
-  // Filter homework for today (for demo, we'll show all homework)
+  // Demo: simple list of homework items; keep visible regardless of date
   const todayHomework = mockHomework
 
   return (

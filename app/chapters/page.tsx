@@ -6,17 +6,23 @@ import { useLanguage } from "@/contexts/language-context"
 import { LangToggle } from "@/components/lang-toggle"
 import { SubjectChips } from "@/components/subject-chips"
 import { ChapterCard } from "@/components/chapter-card"
+import { EntitlementLock } from "@/components/entitlement-lock"
 import { mockSubjects, mockChapters, mockTextbooks, type Subject, type Chapter } from "@/lib/mock-data"
 import { getTranslation } from "@/lib/i18n"
-import { ArrowLeft, Eye, EyeOff } from "lucide-react"
+import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useEntitlements } from "@/contexts/entitlements-context"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
 
 function ChaptersPageContent() {
   const router = useRouter()
   const { language } = useLanguage()
+  const { isTextbookOwned, isChapterAccessible } = useEntitlements()
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null)
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null)
   const [showCitations, setShowCitations] = useState(false)
+  const [showLocked, setShowLocked] = useState(true) // default ON per demo
 
   useEffect(() => {
     // Check if user is logged in
@@ -29,7 +35,6 @@ function ChaptersPageContent() {
   const handleSubjectSelect = (subject: Subject) => {
     setSelectedSubject(subject)
     setSelectedChapter(null)
-    setShowLLMPanel(false)
   }
 
   const handleChapterClick = (chapter: Chapter) => {
@@ -37,7 +42,7 @@ function ChaptersPageContent() {
   }
 
   const handleBackClick = () => {
-    if (selectedSubject && !showLLMPanel) {
+    if (selectedSubject) {
       setSelectedSubject(null)
     } else {
       router.push("/home")
@@ -51,7 +56,10 @@ function ChaptersPageContent() {
     return mockChapters.filter((chapter) => textbookIds.includes(chapter.textbookId))
   }
 
-  const chapters = selectedSubject ? getChaptersForSubject(selectedSubject.id) : []
+  let chapters = selectedSubject ? getChaptersForSubject(selectedSubject.id) : []
+  if (!showLocked) {
+    chapters = chapters.filter((ch) => isChapterAccessible(ch))
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-teal-50 to-blue-50 p-3 pb-safe">
@@ -115,28 +123,53 @@ function ChaptersPageContent() {
                 </div>
               </div>
 
-              <Button
-                onClick={() => setShowCitations(!showCitations)}
-                variant="outline"
-                size="sm"
-                className={`w-9 h-9 p-0 transition-all duration-200 ${
-                  showCitations ? "bg-[#06D6A0] text-white border-[#06D6A0]" : "border-[#06D6A0] text-[#06D6A0]"
-                }`}
-              >
-                {showCitations ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={() => setShowCitations(!showCitations)}
+                  variant="outline"
+                  size="sm"
+                  className={`w-9 h-9 p-0 transition-all duration-200 ${
+                    showCitations ? "bg-[#06D6A0] text-white border-[#06D6A0]" : "border-[#06D6A0] text-[#06D6A0]"
+                  }`}
+                >
+                  {showCitations ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </Button>
+                <div className="flex items-center gap-2">
+                  <Switch id="show-locked" checked={showLocked} onCheckedChange={setShowLocked} />
+                  <Label htmlFor="show-locked" className="text-xs">
+                    {getTranslation("showLocked", language)}
+                  </Label>
+                </div>
+              </div>
             </div>
 
             {/* Chapters */}
             <div className="space-y-3">
-              {chapters.map((chapter) => (
-                <ChapterCard
-                  key={chapter.id}
-                  chapter={chapter}
-                  onClick={() => handleChapterClick(chapter)}
-                  showCitations={showCitations}
-                />
-              ))}
+              {chapters.map((chapter) => {
+                const locked = !isChapterAccessible(chapter)
+                const card = (
+                  <ChapterCard
+                    key={chapter.id}
+                    chapter={chapter}
+                    onClick={() => handleChapterClick(chapter)}
+                    showCitations={showCitations}
+                    locked={locked}
+                  />
+                )
+                return locked ? (
+                  <EntitlementLock
+                    key={chapter.id}
+                    textbookId={chapter.textbookId}
+                    productTitle={chapter.title}
+                    productTitleAr={chapter.titleAr}
+                    previewImageUrl={chapter.imageUrl}
+                  >
+                    {card}
+                  </EntitlementLock>
+                ) : (
+                  card
+                )
+              })}
             </div>
 
             {chapters.length === 0 && (

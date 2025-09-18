@@ -7,8 +7,12 @@ import { getTranslation } from "@/lib/i18n"
 import { mockChapters, mockCitations, mockTextbooks, type Chapter, type Citation } from "@/lib/mock-data"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { ArrowLeft, BookOpenText, MessageSquare } from "lucide-react"
+import { ArrowLeft, BookOpenText, MessageSquare, Play } from "lucide-react"
 import { LLMPanel } from "@/components/llm-panel"
+import { useEntitlements } from "@/contexts/entitlements-context"
+import { EntitlementLock } from "@/components/entitlement-lock"
+import { AspectRatio } from "@/components/ui/aspect-ratio"
+import { useChapterScope } from "@/hooks/use-chapter-scope"
 
 function ChapterDetailContent() {
   const router = useRouter()
@@ -16,6 +20,7 @@ function ChapterDetailContent() {
   const { language } = useLanguage()
   const [showLLM, setShowLLM] = useState(false)
   const [selectedCitation, setSelectedCitation] = useState<Citation | null>(null)
+  const { isTextbookOwned, isChapterAccessible } = useEntitlements()
 
   const chapterId = Array.isArray(params?.id) ? params.id[0] : (params?.id as string)
 
@@ -33,6 +38,8 @@ function ChapterDetailContent() {
     () => (chapter ? mockCitations.filter((c) => c.chapterId === chapter.id) : []),
     [chapter]
   )
+
+  const { topChunks } = useChapterScope(chapterId)
 
   if (!chapter) {
     return (
@@ -72,21 +79,35 @@ function ChapterDetailContent() {
           )}
         </div>
 
-        {/* Chapter preview */}
+        {/* Chapter Image */}
+        {chapter.imageUrl && (
+          <Card className="mt-4 border-2 border-[#06D6A0]/20">
+            <CardContent className="p-0">
+              <AspectRatio ratio={16 / 9}>
+                <img src={chapter.imageUrl} alt={title} className="w-full h-full object-cover rounded-lg" />
+              </AspectRatio>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Tutorials & Videos */}
         <Card className="mt-4 border-2 border-[#06D6A0]/20">
           <CardContent className="p-4 space-y-3">
-            <p className="text-sm text-muted-foreground">
-              {language === "ar"
-                ? "هذا عرض تمهيدي للفصل. اختر مقطعاً (اقتباس) أدناه لقراءته، ثم يمكنك سؤال المعلم عن هذا الجزء فقط."
-                : "This is a brief preview. Pick a citation below to read, then ask the tutor about that specific part only."}
+            <p className="text-sm font-semibold flex items-center gap-2">
+              <BookOpenText className="w-4 h-4" />
+              {language === "ar" ? "الدروس ومقاطع الفيديو" : "Tutorials & Videos"}
             </p>
-
-            {chapter.videoUrl && (
-              <div className="rounded-lg overflow-hidden">
-                {/* Keep placeholder UI; real <video> can be wired later */}
-                <div className="aspect-video bg-black/10 flex items-center justify-center text-xs text-muted-foreground">
-                  {language === "ar" ? "عرض فيديو توضيحي" : "Preview video placeholder"}
+            {chapter.videoUrl ? (
+              <AspectRatio ratio={16 / 9}>
+                <div className="w-full h-full bg-black/10 rounded-lg flex items-center justify-center relative">
+                  <Button className="absolute inset-0 m-auto h-12 w-12 rounded-full p-0 bg-[var(--brand)] hover:bg-[var(--color-brand-dark)]">
+                    <Play className="w-5 h-5 text-white" />
+                  </Button>
                 </div>
+              </AspectRatio>
+            ) : (
+              <div className="text-xs text-muted-foreground">
+                {language === "ar" ? "لا يوجد فيديو لهذا الفصل" : "No video for this chapter"}
               </div>
             )}
           </CardContent>
@@ -129,14 +150,29 @@ function ChapterDetailContent() {
         </div>
       </div>
 
-      {showLLM && selectedCitation && (
-        <LLMPanel
-          isOpen={showLLM}
-          onClose={() => setShowLLM(false)}
-          context={{ type: "chapter", data: chapter }}
-          // @ts-expect-error: extend props at call site; component will accept optional scope
-          scope={{ type: "citation", citation: selectedCitation }}
-        />
+      {/* AI Tutor Panel or Lock */}
+      {chapter && (
+        isChapterAccessible(chapter) ? (
+          showLLM && selectedCitation && (
+            <LLMPanel
+              isOpen={showLLM}
+              onClose={() => setShowLLM(false)}
+              context={{ type: "chapter", data: chapter }}
+              // @ts-expect-error optional scope
+              scope={{ type: "citation", citation: selectedCitation }}
+            />
+          )
+        ) : (
+          <div className="fixed inset-x-0 bottom-4 px-4">
+            <EntitlementLock
+              textbookId={chapter.textbookId}
+              productTitle={title}
+              productTitleAr={title}
+            >
+              <div className="h-20" />
+            </EntitlementLock>
+          </div>
+        )
       )}
     </div>
   )

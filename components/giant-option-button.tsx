@@ -26,9 +26,24 @@ export function GiantOptionButton({ icon: Icon, label, labelAr, color, onClick }
       }}
       size="lg"
     >
-      <div className="flex items-center justify-center gap-4">
-        <Icon className="w-8 h-8" />
-        <span className="text-2xl">{displayLabel}</span>
+      <div className="flex flex-col items-center justify-center gap-1">
+        <div className="flex items-center justify-center gap-3">
+          <Icon className="w-8 h-8" />
+          <span className="text-2xl">{displayLabel}</span>
+        </div>
+        <p className="text-sm opacity-90 leading-none">
+          {language === "ar"
+            ? labelAr === "الواجب"
+              ? "واجبات اليوم"
+              : labelAr === "الفصول"
+                ? "استكشف الدروس"
+                : "تدرب على الأسئلة"
+            : label === "Homework"
+              ? "Today’s assignments"
+              : label === "Chapters"
+                ? "Explore lessons"
+                : "Practice questions"}
+        </p>
       </div>
     </Button>
   )

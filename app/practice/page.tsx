@@ -22,10 +22,13 @@ import { useLanguage } from "@/contexts/language-context"
 import { getTranslation } from "@/lib/i18n"
 import { ArrowLeft, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useEntitlements } from "@/contexts/entitlements-context"
+import { EntitlementLock } from "@/components/entitlement-lock"
 
 function PracticePageContent() {
   const router = useRouter()
   const { language } = useLanguage()
+  const { isTextbookOwned, isChapterAccessible } = useEntitlements()
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null)
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
@@ -174,9 +177,30 @@ function PracticePageContent() {
             </div>
 
             <div className="space-y-3">
-              {chapters.map((chapter) => (
-                <ChapterCard key={chapter.id} chapter={chapter} onClick={() => handleChapterSelect(chapter)} />
-              ))}
+              {chapters.map((chapter) => {
+                const locked = !isChapterAccessible(chapter)
+                const card = (
+                  <ChapterCard
+                    key={chapter.id}
+                    chapter={chapter}
+                    onClick={() => handleChapterSelect(chapter)}
+                    locked={locked}
+                  />
+                )
+                return locked ? (
+                  <EntitlementLock
+                    key={chapter.id}
+                    textbookId={chapter.textbookId}
+                    productTitle={chapter.title}
+                    productTitleAr={chapter.titleAr}
+                    previewImageUrl={chapter.imageUrl}
+                  >
+                    {card}
+                  </EntitlementLock>
+                ) : (
+                  card
+                )
+              })}
             </div>
           </div>
         )}

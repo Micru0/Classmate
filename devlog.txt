@@ -3,3 +3,10 @@
 2025-09-10: Uploaded to GitHub repo Micru0/Classmate. 89 files, 12.8k+ lines committed. Ready for Vercel import.2025-09-10: Added Arabic Modern Literature textbook (id:8) and chapters 3,5,6,7 with citations and practice items for demo.
 2025-09-10: Added chapter detail route /chapters/[id] with preview and citations list; LLM panel now supports scoped (citation) context.
 2025-09-10: Persisted language via localStorage + moved LanguageProvider to RootLayout; removed per-page providers; improved SubjectChips mobile grid; localized chapter detail strings.
+
+2025-09-17: Added entitlements (localStorage) + purchase dialog; gated Chapters/Practice/Chapter Tutor; improved Home buttons; fixed undefined variables in chapters page (removed old LLM state refs).
+2025-09-18: Added chapter images from public/images and displayed in ChapterCard; assigned images across Math/Arabic/English (incl. Linear Equations, Classical Poetry, Modern Literature). Implemented demo rule to unlock first two chapters per textbook via isChapterAccessible and applied in Chapters/Practice/Detail.
+2025-09-18: Updated lock UX: removed locked footer text; added top-right lock icon opening shadcn Dialog mini preview with image/title and Purchase button; wired preview images from chapter data.
+2025-09-18: Chapter list performance: removed inline video players from cards (videos show in detail only), lazy-loaded images, and deferred citations filtering to when pills are shown.
+2025-09-18: Lock UX tweak: clicking anywhere on a locked card now opens the mini purchase dialog (in addition to the lock icon).
+2025-09-18: Chapter detail: display chapter image at top (16:9 card) when available.
